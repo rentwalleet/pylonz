@@ -133,8 +133,9 @@ article:nth-of-type(odd) .feature img { justify-self: end; }
 .stores img { width: 200px; }
 footer { padding: 130px 20px 26px; font-size: 12px; }
 .social { gap: 23px; justify-content: center; color: #373b41; }
+.social a { display: grid; padding: 11px; margin: -11px; border-radius: 50%; }
+.social a:is(:hover, :focus-visible) { color: var(--blue); }
 .social svg { width: 22px; height: 22px; }
-.social svg + svg { fill: currentColor; }
 address { margin: 16px 0 10px; color: #96a3b6; font-size: 14px; line-height: 1.48; font-style: normal; }
 footer a:hover, .policies button:hover { text-decoration: underline; }
 .policies { margin-bottom: 10px; }

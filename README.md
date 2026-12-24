@@ -1,0 +1,69 @@
+# 필론즈페이먼츠 메인페이지
+
+정적 파일은 `public/`, 상담 접수용 Cloudflare Pages Function은 `functions/api/consultations.js`에 있습니다. 별도 프런트엔드 빌드 과정은 없습니다. 페이지는 로컬 이미지와 Pretendard 가변 웹폰트를 사용합니다.
+
+## 로컬 실행
+
+Node.js 22.18 이상과 npm을 사용합니다. 저장소 루트에서 다음 명령을 실행합니다.
+
+```sh
+npm ci
+npm run db:local
+npm run dev
+```
+
+[로컬 메인페이지](http://127.0.0.1:8788/)에서 확인합니다. HTML 파일을 직접 열면 모듈과 API를 사용할 수 없습니다. 로컬 DB는 `.wrangler/`에 저장되고 초기화 명령을 다시 실행해도 기존 행은 유지됩니다. `wrangler.local.jsonc`의 DB ID는 로컬 실행 전용입니다.
+
+- `npm test`는 SQLite 메모리 DB와 모의 Telegram 응답으로 저장, 검증, 재시도, 알림 실패를 검사합니다.
+- `npm run test:ui`는 로컬 서버를 실행한 상태에서 다른 터미널에서 실행합니다. 설치된 Chrome으로 화면 너비 9종과 상담 흐름을 확인합니다. 이 테스트는 상담 POST를 가로채므로 실제로 접수하지 않습니다.
+- 실제 로컬 알림 테스트가 필요할 때만 `.dev.vars.example`을 `.dev.vars`로 복사하고 테스트용 봇 정보를 넣은 뒤 서버를 다시 시작합니다. 브라우저에서 직접 제출하면 설정한 대화방으로 알림이 전송됩니다.
+
+## Cloudflare Pages 연결
+
+1. Cloudflare D1에 운영 DB를 생성합니다. 해당 DB 콘솔에서 [초기 스키마](migrations/0001_consultations.sql)의 SQL을 실행합니다.
+2. GitHub 저장소의 `main` 브랜치를 Pages에 연결합니다. 루트는 저장소 최상위, 프레임워크는 없음, 빌드 명령은 공란, 출력 디렉터리는 `public`으로 지정합니다. 저장소의 `functions/`도 함께 배포합니다.
+3. Pages 운영 환경에 아래 바인딩과 비밀값을 등록합니다. 미리보기 환경에서 실제 신청과 알림이 섞이지 않도록 별도 테스트 DB와 봇을 사용합니다.
+
+| 항목 | 종류 | 값 |
+| --- | --- | --- |
+| `DB` | D1 바인딩 | 1단계에서 만든 데이터베이스 |
+| `TELEGRAM_BOT_TOKEN` | Secret | 알림 봇의 토큰 |
+| `TELEGRAM_CHAT_ID` | Secret | 봇이 메시지를 보낼 수 있는 수신 대화방 ID |
+
+4. 설정을 저장한 뒤 다시 배포합니다. Pages 임시 주소에서 테스트 신청 1건을 제출한 후 D1 행과 Telegram 접수 번호가 일치하는지 확인합니다. 운영 도메인 변경은 이 확인 후 별도로 진행합니다.
+
+## 상담 확인
+
+D1 콘솔에서 알림의 접수 번호로 조회합니다. 별도 관리자 페이지나 조회 API는 없습니다. `created_at`은 UTC입니다.
+
+```sql
+SELECT id, datetime(created_at, '+9 hours') AS received_kst,
+       name, phone, business, industry, solutions, other, notification_status
+FROM consultations
+WHERE id = '여기에 알림의 접수 번호 입력';
+```
+
+D1 저장이 성공하면 고객에게 접수 완료를 표시합니다. Telegram에는 신규 접수 사실과 접수 번호만 전송합니다. 알림 실패 시에도 접수는 유지되며 자동 재전송은 하지 않습니다. 누락 여부는 아래 쿼리로 확인합니다.
+
+```sql
+SELECT id, created_at, notification_status
+FROM consultations
+WHERE notification_status <> 'sent'
+ORDER BY created_at DESC;
+```
+
+| 상태 | 의미 |
+| --- | --- |
+| `pending` | 알림 전송 또는 상태 기록이 끝나지 않음 |
+| `sent` | Telegram API가 성공 응답을 반환함 |
+| `failed` | Telegram API 오류 또는 시간 초과 |
+| `unconfigured` | 봇 토큰이나 대화방 ID가 없음 |
+
+같은 신청을 네트워크 오류로 재시도하면 같은 접수 번호를 사용합니다. 같은 전화번호로 10분 동안 새 신청을 3건까지 받습니다. 공개 운영 시 대량 요청에 대비해 Cloudflare에서 `POST /api/consultations` 경로의 요청 제한을 별도로 설정할 수 있습니다.
+
+## 공개 전 확인 사항
+
+- [이용약관](public/terms.txt)과 [개인정보 수집 및 이용 안내](public/privacy.txt)는 백업에서 회원·결제 등 이번 페이지에 없는 기능을 제외하고 작성한 초안입니다. 사용 중인 외부 서비스, 실제 보유 기간과 삭제 절차에 맞게 내용을 확정합니다. 현재 상담 완료 여부는 자동으로 기록하지 않으며 담당자가 D1에서 보유 기간이 끝난 자료를 직접 정리해야 합니다. 동의 문안 변경 시 함수의 `consentVersion`도 갱신합니다.
+- 메뉴와 더보기는 메인 내 상세 영역 또는 안내 팝업으로 연결합니다. 별도 상세 페이지는 포함하지 않습니다. 화면의 실적 수치는 원본 캡처 기준 고정값입니다.
+- Google Play는 제공된 드림페이 검색 링크, App Store는 제공된 앱 상세 링크입니다. 하단 SNS 아이콘은 공식 계정 주소를 확인할 수 없어 링크를 달지 않았습니다.
+- 기존 상담 고객 데이터, 운영 환경 비밀값, 기존 아임웹 접속 정보는 저장소에 포함하지 않습니다.

@@ -1,0 +1,15 @@
+{
+  "name": "pylonzpay-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:local": "wrangler d1 execute DB --config wrangler.local.jsonc --local --file=migrations/0001_consultations.sql",
+    "dev": "wrangler pages dev public --d1 DB=pylonzpay --compatibility-date=2025-09-01 --ip 127.0.0.1 --port 8788",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "node tests/browser.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "wrangler": "4.172.1"
+  }
+}

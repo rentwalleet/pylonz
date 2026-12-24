@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>필론즈페이먼츠 | 필론즈 결제 솔루션</title>
+  <meta name="description" content="카드 단말기와 드림페이 수기 결제, 파트너 정산, QR 주문 결제, 토스 프론트 2, POS와 API 연동을 한눈에 살펴보고 상담을 신청하세요.">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" as="font" href="/assets/PretendardVariable.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/main.js"></script>
+</head>
+<body id="top">
+  <header class="header">
+    <a class="logo" href="#top" aria-label="필론즈 홈"><img src="/assets/logo.png" alt="PYLONZ"></a>
+    <nav id="menu" aria-label="주 메뉴">
+      <a href="#services" aria-current="location">서비스</a>
+      <a href="#dreampay">수기(KEY-IN)결제</a>
+      <a href="#partner">파트너 정산</a>
+      <a href="#device">단말기</a>
+      <button data-info="toss">토스 프론트 2</button>
+    </nav>
+    <button class="contact" data-apply="">상담접수</button>
+    <button class="toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="menu"><span></span></button>
+  </header>
+  <main>
+    <section class="hero" aria-label="필론즈 서비스 소개" aria-roledescription="슬라이드 쇼">
+      <h1 class="sr">필론즈페이먼츠 결제 서비스</h1>
+      <div class="slide active">
+        <img src="/assets/main/main_top_slide2.png" alt="" fetchpriority="high">
+        <p><span>단말기가 없어도</span><span>언제 어디서나</span><span class="gold">카드 결제 완료!</span></p>
+      </div>
+      <div class="slide" aria-hidden="true">
+        <img src="/assets/main/main_top_slide1.png" alt="">
+        <p><span>사업자 비사업자</span><span>결제는 <b class="gold">필론즈페이</b></span></p>
+      </div>
+      <div class="dots">
+        <button aria-label="단말기 없는 카드 결제" aria-pressed="true"></button>
+        <button aria-label="필론즈페이" aria-pressed="false"></button>
+      </div>
+      <button class="playback sr">자동 전환 정지</button>
+    </section>
+
+    <section id="services" class="services">
+      <img src="/assets/main/check3D.png" width="80" height="80" alt="">
+      <h2>한눈에 보는<br><em>필론즈</em> 결제 솔루션</h2>
+      <p class="description">빌려온 기술로는 1등을 만들 수 없습니다.<br>직접 만든 솔루션의 차이를 경험하세요.</p>
+      <div class="tiles">
+        <div class="group">
+          <a class="tile wide" href="#device">
+            <img src="/assets/main/cardView1.png" alt="" loading="lazy">
+            카드 단말기<span>더보기</span>
+          </a>
+          <a class="tile" href="#dreampay">
+            <img src="/assets/main/cardView2-1.png" alt="" loading="lazy">
+            드림페이<span>더보기</span>
+          </a>
+          <a class="tile" href="#partner">
+            <img src="/assets/main/cardView3-2.png" alt="" loading="lazy">
+            파트너<br>정산<span>더보기</span>
+          </a>
+        </div>
+        <div class="group">
+          <button class="tile" data-info="qr">
+            <img src="/assets/main/cardView4.png" alt="" loading="lazy">
+            QR-Code<br>결제<span>더보기</span>
+          </button>
+          <button class="tile" data-info="toss">
+            <img src="/assets/main/cardView5.png" alt="" loading="lazy">
+            토스<br>프론트2<span>더보기</span>
+          </button>
+          <button class="tile wide" data-info="pos">
+            <img src="/assets/main/cardView6-1.png" alt="" loading="lazy">
+            POS솔루션<span>더보기</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics">
+      <p class="eyebrow">Pylonz Payments</p>
+      <h2>누구나 납득할 수 있는<br><em>상식적인 결제</em><br><em>필론즈</em>가 <em>시작</em>합니다</h2>
+      <p class="description">매일의 수고가 당연해지지 않도록<br>단 하나의 솔루션이 결제 업무의 모든 단계를<br>완벽한 자동화로 바꿉니다.</p>
+      <div class="numbers">
+        <div><h3>필론즈페이먼츠와<br>함께한 사용자</h3><small>* 온라인, 오프라인 포함</small><strong>12,274+</strong></div>
+        <div><h3>필론즈페이먼츠의<br>서비스 앱 다운로드 수</h3><small>* 개별 서비스 앱+정식 배포 앱 포함</small><strong>12,560+</strong></div>
+        <div><h3>필론즈페이먼츠의<br>누적 결제액</h3><small>* 전체 누적 거래액</small><strong>1,626억 원+</strong></div>
+      </div>
+    </section>
+
+    <section class="products">
+      <div class="opening">
+        <p class="eyebrow">단순한 결제 솔루션이 아닙니다</p>
+        <h2>지금 이 순간에도 누군가는<br>더 큰 영업이익을 실현하고 있어요</h2>
+      </div>
+      <article id="device">
+        <div class="feature">
+          <div>
+            <p class="eyebrow">카드 단말기(비사업자/사업자)</p>
+            <h3><em>사업자가 없어도</em><br>카드 단말기<br>사용할 수 있어요</h3>
+            <p>카드 결제 때문에 사업자 등록 신고 하지 마세요!<br> 사업자가 없는 비사업자도 간편하게 카드 결제 받을 수 있어요!<br> 결제된 금액은 다음날 입금돼요!</p>
+            <button class="primary" data-info="device">더보기</button>
+          </div>
+          <img src="/assets/main/sec-card-1.jpg" alt="카드를 건네받는 필론즈 단말기" loading="lazy">
+        </div>
+      </article>
+      <article id="partner">
+        <div class="feature">
+          <div>
+            <p class="eyebrow">파트너 정산 시스템</p>
+            <h3><em>파트너 임금(현금)지급</em><br>카드 결제로<br>클릭 한번에 송금해요</h3>
+            <p>등록된 카드로 지급할 파트너가 몇 명이든 클릭 한번에 계좌 송금 처리가 가능합니다. 빠르고 간편하게 파트너 정산 서비스를 이용해보세요!</p>
+            <button class="primary" data-info="partner">더보기</button>
+          </div>
+          <img src="/assets/main/sec-card-2.jpg" alt="결제 단말기를 사용하는 배달 파트너" loading="lazy">
+        </div>
+      </article>
+      <article id="dreampay">
+        <div class="feature">
+          <div>
+            <p class="eyebrow">수기 앱(APP) 결제</p>
+            <h3><em>카드 정보 묻지 마세요</em><br>SMS 문자 하나면<br>고객이 입력할 수 있어요</h3>
+            <p>상품 정보와 카드 정보를 입력 후 결제자의 휴대 전화 번호로<br> 문자 메시지 URL 정보를 전송할 수 있어요.<br> 결제 가능 기간을 설정 및 안내하여 안전하게 결제할 수 있어요.</p>
+            <button class="primary" data-info="dreampay">더보기</button>
+          </div>
+          <img src="/assets/main/sec-card-3.jpg" alt="드림페이 앱 화면" loading="lazy">
+        </div>
+      </article>
+      <article id="api">
+        <div class="feature">
+          <div>
+            <p class="eyebrow">API 결제 연동</p>
+            <h3><em>앱 결제 웹 결제</em><br>쉽고 간편하게<br>연동하세요</h3>
+            <p>API는 웹(Web) 또는 앱(APP)에 결제화면을 띄우는 UI방식과 결제화면 없이 실행하는 Non-UI 방식의 API를 모두 지원합니다.</p>
+            <button class="primary" data-apply="api">상담신청</button>
+          </div>
+          <img src="/assets/main/sec-card-4.jpg" alt="결제 연동 코드" loading="lazy">
+        </div>
+      </article>
+    </section>
+
+    <section id="download">
+      <div>
+        <p class="eyebrow">드림페이 앱 다운로드</p>
+        <h2>수기(Key-in)결제<br>고민할 필요 없이<br>드림페이</h2>
+        <p>아래 버튼을 클릭하시면 다운로드 사이트로 이동합니다.<br>사용하시는 스마트폰 기기 브랜드에 맞게 선택하세요.</p>
+        <div class="stores">
+          <a href="https://play.google.com/store/search?q=드림페이&amp;c=apps&amp;hl=ko" target="_blank" rel="noopener"><img src="/assets/main/google-play.png" loading="lazy" alt="Google Play"></a>
+          <a href="https://apps.apple.com/kr/app/드림페이/id6752551083" target="_blank" rel="noopener"><img src="/assets/main/app-store.png" loading="lazy" alt="App Store"></a>
+        </div>
+      </div>
+      <img src="/assets/main/dreampay-app-download.png" alt="드림페이 앱 아이콘과 스마트폰" loading="lazy">
+    </section>
+  </main>
+
+  <footer>
+    <div class="social" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="2" width="20" height="20" rx="6"/><circle cx="12" cy="12" r="5"/><circle cx="18" cy="6" r=".6"/></svg>
+      <svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="4"/><path fill="white" d="M10 8v8l6-4z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M4 3h16q3 0 3 3v9q0 3-3 3h-6l-3 4-2-4H4q-3 0-3-3V6q0-3 3-3"/><text x="3" y="13" fill="white" font-size="8" font-weight="800">blog</text></svg>
+      <svg viewBox="0 0 24 24"><path d="M10 23V13H7V9h3V6q0-5 5-5h3v4h-2q-2 0-2 2v2h4l-1 4h-3v10z"/></svg>
+    </div>
+    <address>대표 : 이해령<br>주소 : 경기도 안양시 동안구 벌말로123<br>(관양동, 평촌스마트베이)2009호, 2010호<br>사업자등록번호 : 114-87-22852<br>
+      <a href="tel:0234822085">02-3482-2085</a><br>
+      <a href="mailto:phb@somunnanshop.com">phb@somunnanshop.com</a>
+    </address>
+    <div class="policies"><button data-policy="terms">이용약관</button><button data-policy="privacy">개인정보처리방침</button></div>
+    <p>Copyright © 2026 필론즈페이먼츠 All rights reserved.</p>
+  </footer>
+
+  <dialog id="info" aria-labelledby="info-title">
+    <button class="close" aria-label="닫기">×</button>
+    <div class="panel">
+      <h2 id="info-title"></h2>
+      <p></p>
+      <a href="#download">드림페이 앱 다운로드</a>
+      <button class="primary" data-apply="">상담접수</button>
+    </div>
+  </dialog>
+  <dialog id="policy" aria-labelledby="policy-title">
+    <button class="close" aria-label="닫기">×</button>
+    <div class="panel"><h2 id="policy-title"></h2><p></p></div>
+  </dialog>
+  <dialog id="consultation" aria-label="상담접수">
+    <button class="close" aria-label="닫기">×</button>
+    <div class="panel">
+      <img src="/assets/consultation.png" loading="lazy" alt="ARS 없이 1:1 맞춤 상담. 평일 오전 10시부터 오후 6시까지, 공휴일 휴무">
+      <form method="post" action="/api/consultations">
+        <label class="field" for="name">성명</label>
+        <input type="text" name="name" id="name" autocomplete="name" maxlength="50" required>
+        <fieldset>
+          <legend class="field">전화번호</legend>
+          <div class="phone">
+            <input type="tel" name="area" aria-label="전화번호 앞자리" autocomplete="tel-area-code" maxlength="4" pattern="0[0-9]{1,3}" required> -
+            <input type="tel" name="middle" aria-label="전화번호 가운데 자리" autocomplete="tel-local-prefix" maxlength="4" pattern="[0-9]{3,4}" required> -
+            <input type="tel" name="last" aria-label="전화번호 끝자리" autocomplete="tel-local-suffix" maxlength="4" pattern="[0-9]{4}" required>
+          </div>
+        </fieldset>
+        <fieldset id="business"><legend class="field">사업자 종류</legend></fieldset>
+        <label class="field" for="industry">업종</label>
+        <input type="text" name="industry" id="industry" maxlength="80" required>
+        <fieldset id="solutions">
+          <legend class="field">어떤 솔루션이 궁금하신가요?</legend>
+          <label><input type="checkbox" name="solutions" value="other">기타
+            <input name="other" type="text" aria-label="기타 솔루션 직접입력" placeholder="직접입력" maxlength="100">
+          </label>
+        </fieldset>
+        <p class="field consent-heading">개인정보 수집 및 이용 동의</p>
+        <div class="consent" tabindex="0"></div>
+        <label><input type="checkbox" name="consent" required disabled>개인정보 수집 및 이용에 동의합니다.</label>
+        <p role="alert"></p>
+        <button class="primary submit">신청하기</button>
+      </form>
+      <div class="success" hidden role="status">
+        <h2 tabindex="-1">상담 신청이 접수되었습니다.</h2>
+        <p>담당자가 상담 시간에 연락드리겠습니다.</p>
+        <button class="primary">확인</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>

@@ -104,7 +104,15 @@ async function loadText(name, element) {
   try {
     const response = await fetch('/' + name + '.txt', { cache: 'no-cache' });
     if (!response.ok || !response.headers.get('content-type')?.startsWith('text/plain')) throw Error();
-    element.textContent = await response.text();
+    const text = (await response.text()).trim();
+    if (!text) throw Error();
+    const blocks = text.split(/\r?\n\r?\n/).map(block => {
+      const heading = /^(제\d+조 |부칙$)/.test(block);
+      const node = document.createElement(heading ? 'h3' : 'p');
+      node.textContent = block;
+      return node;
+    });
+    element.replaceChildren(...blocks);
     return true;
   } catch {
     element.textContent = '내용을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.';
@@ -113,8 +121,11 @@ async function loadText(name, element) {
 }
 for (const button of document.querySelectorAll('[data-policy]')) {
   button.addEventListener('click', () => {
-    policy.querySelector('h2').textContent = button.textContent;
-    loadText(button.dataset.policy, policy.querySelector('p'));
+    const name = button.dataset.policy;
+    policy.querySelector('h2').textContent = name === 'terms' ? '이용약관' : '개인정보처리방침';
+    const body = document.createElement('div');
+    policy.querySelector('.policy-body').replaceChildren(body);
+    loadText(name, body);
     openDialog(policy);
   });
 }
@@ -169,7 +180,7 @@ for (const button of document.querySelectorAll('[data-apply]')) {
     validateChoices();
     openDialog(consultation);
     if (fields.consent.disabled) {
-      fields.consent.disabled = !(await loadText('privacy', form.querySelector('.consent')));
+      fields.consent.disabled = !(await loadText('consent', form.querySelector('.consent')));
     }
   });
 }

@@ -261,7 +261,7 @@
     <button class="close" aria-label="닫기">×</button>
     <div class="panel">
       <h2 id="policy-title"></h2>
-      <p></p>
+      <div class="policy-body" aria-live="polite"></div>
     </div>
   </dialog>
   <dialog id="consultation" aria-label="상담접수" data-clarity-mask="true">
@@ -293,9 +293,10 @@
             <input name="other" type="text" aria-label="기타 솔루션 직접입력" placeholder="직접입력" maxlength="100">
           </label>
         </fieldset>
-        <p class="field consent-heading">개인정보 수집 및 이용 동의</p>
-        <div class="consent" tabindex="0"></div>
+        <p class="field consent-heading" id="consent-title">개인정보 수집 및 이용 동의</p>
+        <div class="consent" role="region" aria-labelledby="consent-title" tabindex="0"></div>
         <label><input type="checkbox" name="consent" required disabled>개인정보 수집 및 이용에 동의합니다.</label>
+        <button type="button" data-policy="privacy">개인정보처리방침 전문 보기</button>
         <p role="alert"></p>
         <button class="primary submit">신청하기</button>
       </form>

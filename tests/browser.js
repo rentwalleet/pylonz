@@ -48,6 +48,12 @@ try {
   }
 
   const form = page.locator('#consultation form');
+  const policy = page.locator('#policy');
+  await page.route('**/consent.txt', route => route.fulfill({ status: 503 }), { times: 1 });
+  await page.click('.contact');
+  await form.getByText(/내용을 불러오지 못했습니다/).waitFor();
+  assert.ok(await form.locator('[name="consent"]').isDisabled());
+  await page.keyboard.press('Escape');
   for (const close of [
     () => page.click('#consultation .close'),
     () => page.keyboard.press('Escape'),
@@ -73,6 +79,13 @@ try {
   assert.deepEqual(await form.evaluate(node => new FormData(node).getAll('solutions')), ['pos']);
   await fillConsultation();
   assert.match(await form.locator('.consent').textContent(), /Telegram 봇.*성명, 전화번호 전체/);
+  await form.locator('[data-policy="privacy"]').click();
+  await policy.getByText('유동민 이사', { exact: false }).waitFor();
+  assert.equal(await policy.locator('h3').count(), 12);
+  assert.equal(await policy.locator('.panel').evaluate(el => el.scrollWidth <= el.clientWidth), true);
+  await policy.locator('.close').click();
+  assert.equal(await page.inputValue('#name'), '로컬 테스트');
+  assert.equal(await page.isChecked('[name="consent"]'), false);
   await page.click('.submit');
   assert.equal(requests.length, 0);
   await page.check('[name="consent"]');
@@ -83,7 +96,7 @@ try {
   assert.equal(requests.length, 2);
   assert.equal(requests[0].headers()['idempotency-key'], requests[1].headers()['idempotency-key']);
   assert.equal(requests[1].postDataJSON().phone, '010-0000-0000');
-  assert.equal(requests[1].postDataJSON().consentVersion, 'consultation-v3');
+  assert.equal(requests[1].postDataJSON().consentVersion, 'consultation-v4');
   await page.click('.contact');
   assert.equal(await page.inputValue('#name'), '');
   assert.equal(await page.isChecked('[name="consent"]'), false);
@@ -108,6 +121,13 @@ try {
   await page.keyboard.press('Escape');
   await page.click('[data-policy="terms"]');
   await page.getByText(/제1조 목적/).waitFor();
+  assert.equal(await policy.locator('h3').count(), 12);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.click('footer [data-policy="privacy"]');
+  await policy.getByText(/개인정보 보호책임자 및 열람청구 접수/).waitFor();
+  assert.match(await policy.textContent(), /Cloudflare D1/);
+  await page.keyboard.press('Escape');
 
   // Simulate the live hostname using local Pages responses. No requests go to vendors.
   const tags = new Map([

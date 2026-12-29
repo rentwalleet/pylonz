@@ -158,7 +158,11 @@ dialog::backdrop { background: #0008; }
 .panel a { display: block; margin: 20px auto; color: var(--blue); text-decoration: underline; }
 [hidden] { display: none !important; }
 #policy { width: min(780px, 100% - 40px); }
-#policy p { overflow-wrap: anywhere; }
+.policy-body { margin-top: 20px; overflow-wrap: anywhere; line-height: 1.75; }
+.policy-body h3 { margin-top: 28px; font-size: 18px; line-height: 1.45; }
+.policy-body p { margin-top: 12px; white-space: pre-line; }
+.policy-body h3:first-child { margin-top: 0; }
+form [data-policy] { color: #165cb9; text-decoration: underline; padding: 6px 0; }
 form { padding: 34px 10px 60px; }
 fieldset { min-width: 0; }
 form label { gap: 10px; }
@@ -173,7 +177,9 @@ form :is([type=text],[type=tel]), .consent { width: 100%; padding: 5px 10px; bor
 form :is([type=checkbox],[type=radio]) { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--blue); cursor: pointer; }
 fieldset label, .consent + label { cursor: pointer; min-height: 38px; }
 #solutions [type=text] { max-width: 216px; flex: 1; }
-.consent { height: 160px; overflow: auto; line-height: 1.5; white-space: pre-line; }
+.consent { height: 160px; overflow: auto; line-height: 1.6; white-space: pre-line; }
+.consent p + p { margin-top: 12px; }
+.consent p:not(:first-child)::first-line { font-weight: 700; }
 [role=alert] { color: #b32525; text-align: center; }
 .submit { margin: 16px auto 0; width: auto; font-size: 14px; padding: 0 24px; height: 38px; letter-spacing: .1em; }
 .submit:disabled { opacity: .6; cursor: wait; }

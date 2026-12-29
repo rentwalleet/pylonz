@@ -142,19 +142,31 @@ fields.other.addEventListener('input', () => {
   validateChoices();
 });
 form.querySelector('#solutions').addEventListener('change', validateChoices);
+
+let attempt;
+function setSubmitting(busy) {
+  for (const input of form.querySelectorAll('input')) input.disabled = busy;
+  submit.disabled = busy;
+  submit.textContent = busy ? '접수 중…' : '신청하기';
+}
+
+consultation.addEventListener('close', () => {
+  attempt = undefined;
+  if (submit.disabled) setSubmitting(false);
+  form.reset();
+  validateChoices();
+  error.textContent = '';
+  success.hidden = true;
+  form.hidden = false;
+  form.querySelector('.consent').scrollTop = 0;
+});
+
 for (const button of document.querySelectorAll('[data-apply]')) {
   button.addEventListener('click', async () => {
     info.close();
-    if (!submit.disabled) {
-      success.hidden = true;
-      form.hidden = false;
-      const key = button.dataset.apply;
-      if (key) {
-        const selected = key === 'device' && fields.business.value === '비사업자' ? 'personal' : key;
-        choices.find(item => item.value === selected).checked = true;
-      }
-      validateChoices();
-    }
+    const key = button.dataset.apply;
+    if (key) choices.find(item => item.value === key).checked = true;
+    validateChoices();
     openDialog(consultation);
     if (fields.consent.disabled) {
       fields.consent.disabled = !(await loadText('privacy', form.querySelector('.consent')));
@@ -183,7 +195,6 @@ phone.forEach(input => {
   });
 });
 
-let attempt;
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (submit.disabled) return;
@@ -203,31 +214,31 @@ form.addEventListener('submit', async (event) => {
     consent: fields.consent.checked,
   });
   if (attempt?.payload !== payload) attempt = { id: crypto.randomUUID(), payload };
-  for (const element of form.querySelectorAll('input')) element.disabled = true;
-  submit.disabled = true;
-  submit.textContent = '접수 중…';
+  const current = attempt;
+  setSubmitting(true);
   try {
     const response = await fetch(form.action, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': attempt.id },
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': current.id },
       body: payload,
       signal: AbortSignal.timeout(15000),
     });
     const result = await response.json();
+    // A response from a closed dialog must not overwrite a new application.
+    if (attempt !== current) return;
     if (!response.ok || result.ok !== true) {
       error.textContent = result.error || '접수하지 못했습니다. 잠시 후 다시 시도해 주세요.';
       return;
     }
-    form.reset();
-    attempt = undefined;
-    form.hidden = true;
-    success.hidden = false;
-    success.querySelector('h2').focus();
   } catch {
-    error.textContent = '접수 여부를 확인하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.';
+    if (attempt === current) error.textContent = '접수 여부를 확인하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.';
+    return;
   } finally {
-    for (const element of form.querySelectorAll('input')) element.disabled = false;
-    submit.disabled = false;
-    submit.textContent = '신청하기';
+    if (attempt === current) setSubmitting(false);
   }
+  form.reset();
+  attempt = undefined;
+  form.hidden = true;
+  success.hidden = false;
+  success.querySelector('h2').focus();
 });

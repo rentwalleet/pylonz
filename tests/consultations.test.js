@@ -7,7 +7,7 @@ import { onRequest } from '../functions/api/consultations.js';
 const migration = readFileSync(new URL('../migrations/0001_consultations.sql', import.meta.url), 'utf8');
 const input = {
   name: '테스트', phone: '010-0000-0000', industry: '음식점', business: '개인사업자',
-  solutions: ['pos', 'other'], other: '문의 예시', consent: true, consentVersion: 'consultation-v2',
+  solutions: ['pos', 'other'], other: '문의 예시', consent: true, consentVersion: 'consultation-v3',
 };
 
 function setup(t) {
@@ -99,7 +99,7 @@ test('rejects invalid or cross-site submissions before writing or notifying', as
     { name: ' ' }, { phone: '123' }, { industry: 'x'.repeat(81) }, { business: 'invalid' },
     { solutions: [] }, { solutions: ['other'], other: '' }, { solutions: ['__proto__'] },
     { solutions: ['api', 'api'] }, { consent: false }, { consent: 'true' },
-    { consentVersion: 'consultation-v1' }, { consentVersion: undefined },
+    { consentVersion: 'consultation-v2' }, { consentVersion: undefined },
   ]) assert.equal(await submit({ ...input, ...invalid }), 400);
   assert.equal(await submit(input, 'invalid'), 400);
   assert.equal(await submit(input, undefined, { Origin: 'https://other.invalid' }), 403);

@@ -225,6 +225,8 @@ form.addEventListener('submit', async (event) => {
       signal: AbortSignal.timeout(15000),
     });
     const result = await response.json();
+    // A saved application still counts if the dialog was closed during the request.
+    if (response.ok && result.ok === true) window.dispatchEvent(new Event('consultation:accepted'));
     // A response from a closed dialog must not overwrite a new application.
     if (attempt !== current) return;
     if (!response.ok || result.ok !== true) {

@@ -63,6 +63,13 @@ ORDER BY created_at DESC;
 
 같은 신청을 네트워크 오류로 재시도하면 같은 접수 번호를 사용합니다. 같은 전화번호로 10분 동안 새 신청을 3건까지 받습니다. 공개 운영 시 대량 요청에 대비해 Cloudflare에서 `POST /api/consultations` 경로의 요청 제한을 별도로 설정할 수 있습니다.
 
+## 검색 노출과 광고 전환
+
+- 대표 주소는 `https://pylonzpay.com/`입니다. [메인 페이지](public/index.html)에 검색 서비스 소유 확인 태그, 공유 정보, WebSite와 Organization 데이터를 넣었습니다. [사이트맵](public/sitemap.xml)에는 독립 URL이 있는 메인페이지만 포함합니다. [헤더 설정](public/_headers)은 Pages 기본 주소와 미리보기 주소에 `noindex`를 적용합니다.
+- [방문 분석 스크립트](public/analytics.js)는 `pylonzpay.com`과 `www.pylonzpay.com`에서 실행합니다. GTM 컨테이너 `GTM-W56JMSR8`에서 Google 태그 `AW-17932138180`을 초기화하므로 별도의 gtag.js를 추가하지 않습니다. 자바스크립트를 끈 방문자를 위한 GTM iframe은 HTML에 포함됩니다.
+- 상담 API의 성공 응답을 받으면 Google Ads 문의 전환과 네이버 `lead`를 각각 호출합니다. 기존 GTM의 아임웹 팝업, 링크 및 `/device` 경로용 트리거는 새 페이지 구조와 다릅니다. GTM에서 해당 트리거를 교체할 때 동일한 문의 전환을 중복 등록하지 않도록 확인하세요.
+- `npm run test:ui`는 로컬 Pages 응답과 모의 태그로 정상 접수와 저장 실패를 비교합니다. 실제 배포 후에는 운영 도메인에서 Google Tag Assistant와 네이버 전환 검수 도구로 수신 여부를 확인하세요. 브라우저 차단 설정 등으로 광고 집계와 D1 접수 건수가 다를 수 있습니다.
+
 ## 공개 전 확인 사항
 
 - [이용약관](public/terms.txt)과 [개인정보 수집 및 이용 안내](public/privacy.txt)는 초안입니다. 사용 중인 외부 서비스, 실제 보유 기간과 삭제 절차에 맞게 내용을 확정합니다. 상담 완료 여부는 자동으로 기록하지 않으며 담당자가 D1과 Telegram 양쪽에서 보유 기간이 끝난 자료를 직접 정리해야 합니다. 동의 문안 변경 시 [공유 설정](public/options.js)의 `consentVersion`도 갱신합니다. 이전 버전으로 열린 폼은 새로고침 후 다시 동의해야 합니다.

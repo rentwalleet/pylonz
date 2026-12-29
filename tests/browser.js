@@ -16,6 +16,10 @@ try {
       : route.fulfill({ status: 201, json: { ok: true } });
   });
   await page.goto('http://127.0.0.1:8788/');
+  assert.equal(await page.evaluate(() => window.dataLayer), undefined);
+  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://pylonzpay.com/');
+  const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(schema['@graph'].find(item => item['@type'] === 'WebSite').name, '필론즈페이먼츠');
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map(image => {
@@ -79,7 +83,7 @@ try {
   assert.equal(requests.length, 2);
   assert.equal(requests[0].headers()['idempotency-key'], requests[1].headers()['idempotency-key']);
   assert.equal(requests[1].postDataJSON().phone, '010-0000-0000');
-  assert.equal(requests[1].postDataJSON().consentVersion, 'consultation-v2');
+  assert.equal(requests[1].postDataJSON().consentVersion, 'consultation-v3');
   await page.click('.contact');
   assert.equal(await page.inputValue('#name'), '');
   assert.equal(await page.isChecked('[name="consent"]'), false);
@@ -104,8 +108,67 @@ try {
   await page.keyboard.press('Escape');
   await page.click('[data-policy="terms"]');
   await page.getByText(/제1조 목적/).waitFor();
+
+  // Simulate the live hostname using local Pages responses. No requests go to vendors.
+  const tags = new Map([
+    ['https://www.googletagmanager.com/gtm.js?id=GTM-W56JMSR8', ''],
+    ['https://www.clarity.ms/tag/vinx6rrjqb', ''],
+    ['https://wsa.mig-log.com/wsalog.js', `
+      window.wsa = { inflow: domain => window.site = domain };
+      window.wsa_do = () => { window.visits = (window.visits || 0) + 1 };
+    `],
+    ['https://wcs.naver.net/wcslog.js', `
+      window.leads = [];
+      window.wcs = { inflow() {}, trans: data => window.leads.push(data) };
+      window.wcs_do = () => { window.views = (window.views || 0) + 1 };
+    `],
+  ]);
+  const loaded = [];
+  let saved = false;
+  await page.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin === 'https://pylonzpay.com') {
+      if (url.pathname === '/api/consultations') {
+        return route.fulfill({ status: saved ? 201 : 503, json: { ok: saved, error: '저장 오류' } });
+      }
+      return route.fulfill({ response: await page.request.get('http://127.0.0.1:8788' + url.pathname) });
+    }
+    if (!tags.has(url.href)) return route.abort();
+    loaded.push(url.href);
+    return route.fulfill({ contentType: 'application/javascript', body: tags.get(url.href) });
+  });
+  await page.goto('https://pylonzpay.com/');
+  assert.deepEqual(loaded.sort(), [...tags.keys()].sort());
+  assert.deepEqual(await page.evaluate(() => [site, visits, wcs_add.wa, views]), ['pylonzpay.com', 1, 's_53d5a1dedcfb', 1]);
+  const conversions = () => page.evaluate(() => ({
+    google: dataLayer.filter(item => item[0] === 'event').map(item => Array.from(item)),
+    naver: window.leads,
+  }));
+  await page.click('.contact');
+  await fillConsultation();
+  await page.check('[value="api"]');
+  await page.check('[name="consent"]');
+  await page.click('.submit');
+  await page.getByText('저장 오류').waitFor();
+  assert.deepEqual(await conversions(), { google: [], naver: [] });
+  saved = true;
+  await page.click('.submit');
+  await page.click('.success button');
+  assert.deepEqual(await conversions(), {
+    google: [['event', 'conversion', { send_to: 'AW-17932138180/lOe0CNnKjfcbEMTt2uZC' }]],
+    naver: [{ type: 'lead' }],
+  });
+  // Vendor failures should not affect the application or the success dialog.
+  tags.clear();
+  await page.reload();
+  await page.click('.contact');
+  await fillConsultation();
+  await page.check('[value="api"]');
+  await page.check('[name="consent"]');
+  await page.click('.submit');
+  await page.click('.success button');
   assert.deepEqual(errors, []);
-  console.log('Responsive layout, navigation and consultation flow passed.');
+  console.log('Responsive layout, navigation, consultations, SEO and simulated ad conversions passed.');
 } finally {
   await browser.close();
 }

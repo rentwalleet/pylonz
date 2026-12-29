@@ -1,6 +1,5 @@
-import { businesses, solutions } from '../../public/options.js';
+import { businesses, consentVersion, solutions } from '../../public/options.js';
 
-const consentVersion = 'consultation-v1';
 const reply = (status, error) => Response.json(error ? { error } : { ok: true }, {
   status, headers: { 'Cache-Control': 'no-store' },
 });
@@ -21,9 +20,30 @@ function validate(data) {
   }
   if (selected.includes('other') && !validText(data.other, 100)) return '기타 솔루션을 입력해 주세요.';
   if (data.consent !== true) return '개인정보 수집 및 이용 동의가 필요합니다.';
+  if (data.consentVersion !== consentVersion) return '개인정보 수집 및 이용 안내가 변경되었습니다. 새로고침 후 다시 확인해 주세요.';
 }
 
-async function notify(env, id) {
+function formatNotification({ id, receivedAt, name, phone, business, industry, selected, other }) {
+  return [
+    '🔔 필론즈페이 신규 상담접수',
+    `접수 일시  ${receivedAt} (한국 시간)`,
+    '',
+    `성명  ${name}`,
+    `전화번호  ${phone}`,
+    `사업자 종류  ${business}`,
+    `업종  ${industry}`,
+    '',
+    '관심 솔루션',
+    ...selected.map(label => `• ${label}`),
+    ...(other ? [`기타 입력 내용  ${other}`] : []),
+    '',
+    '개인정보 수집 및 이용 동의  완료',
+    `접수 번호  ${id}`,
+  ].join('\n');
+}
+
+async function notify(env, consultation) {
+  const { id } = consultation;
   let status = 'unconfigured';
   if (env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) {
     status = 'failed';
@@ -33,7 +53,9 @@ async function notify(env, id) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           chat_id: env.TELEGRAM_CHAT_ID,
-          text: '필론즈 홈페이지에 새 상담이 접수되었습니다.\n접수 번호 ' + id,
+          text: formatNotification(consultation),
+          protect_content: true,
+          link_preview_options: { is_disabled: true },
         }),
         signal: AbortSignal.timeout(8000),
       });
@@ -73,17 +95,21 @@ export async function onRequest({ request, env, waitUntil }) {
   const error = validate(data);
   if (error) return reply(400, error);
   const phone = data.phone.replaceAll('-', '');
-  const selected = JSON.stringify(data.solutions.map(key => solutions[key]));
+  const name = data.name.trim();
+  const industry = data.industry.trim();
+  const selected = data.solutions.map(key => solutions[key]);
   const other = data.solutions.includes('other') ? data.other.trim() : '';
+  let inserted;
   try {
     // A single conditional insert keeps concurrent retries from creating duplicate alerts.
-    const result = await env.DB.prepare(`
+    inserted = await env.DB.prepare(`
       INSERT INTO consultations (id, name, phone, business, industry, solutions, other, consent_version)
       SELECT ?, ?, ?, ?, ?, ?, ?, ?
       WHERE (SELECT count(*) FROM consultations WHERE phone = ? AND created_at >= datetime('now', '-10 minutes')) < 3
       ON CONFLICT(id) DO NOTHING
-    `).bind(id, data.name.trim(), phone, data.business, data.industry.trim(), selected, other, consentVersion, phone).run();
-    if (!result.meta.changes) {
+      RETURNING datetime(created_at, '+9 hours') AS receivedAt
+    `).bind(id, name, phone, data.business, industry, JSON.stringify(selected), other, consentVersion, phone).first();
+    if (!inserted) {
       const existing = await env.DB.prepare('SELECT 1 FROM consultations WHERE id = ? AND phone = ?').bind(id, phone).first();
       if (existing) return reply(200);
       return reply(429, '접수 요청이 많습니다. 10분 후 다시 시도해 주세요.');
@@ -92,6 +118,8 @@ export async function onRequest({ request, env, waitUntil }) {
     console.error('Consultation storage failed', id);
     return reply(503, '저장하지 못했습니다. 잠시 후 다시 시도하거나 02-3482-2085로 문의해 주세요.');
   }
-  waitUntil(notify(env, id));
+  waitUntil(notify(env, {
+    id, receivedAt: inserted.receivedAt, name, phone: data.phone, business: data.business, industry, selected, other,
+  }));
   return reply(201);
 }

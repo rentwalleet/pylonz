@@ -68,6 +68,7 @@ try {
   await page.click('#info [data-apply]');
   assert.deepEqual(await form.evaluate(node => new FormData(node).getAll('solutions')), ['pos']);
   await fillConsultation();
+  assert.match(await form.locator('.consent').textContent(), /Telegram 봇.*성명, 전화번호 전체/);
   await page.click('.submit');
   assert.equal(requests.length, 0);
   await page.check('[name="consent"]');
@@ -78,6 +79,7 @@ try {
   assert.equal(requests.length, 2);
   assert.equal(requests[0].headers()['idempotency-key'], requests[1].headers()['idempotency-key']);
   assert.equal(requests[1].postDataJSON().phone, '010-0000-0000');
+  assert.equal(requests[1].postDataJSON().consentVersion, 'consultation-v2');
   await page.click('.contact');
   assert.equal(await page.inputValue('#name'), '');
   assert.equal(await page.isChecked('[name="consent"]'), false);

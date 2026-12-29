@@ -1,4 +1,4 @@
-import { businesses, solutions } from './options.js';
+import { businesses, consentVersion, solutions } from './options.js';
 
 const menu = document.querySelector('#menu');
 const toggle = document.querySelector('.toggle');
@@ -102,7 +102,7 @@ const policy = document.querySelector('#policy');
 async function loadText(name, element) {
   element.textContent = '불러오는 중…';
   try {
-    const response = await fetch('/' + name + '.txt');
+    const response = await fetch('/' + name + '.txt', { cache: 'no-cache' });
     if (!response.ok || !response.headers.get('content-type')?.startsWith('text/plain')) throw Error();
     element.textContent = await response.text();
     return true;
@@ -212,6 +212,7 @@ form.addEventListener('submit', async (event) => {
     solutions: data.getAll('solutions'),
     other: other.checked ? fields.other.value.trim() : '',
     consent: fields.consent.checked,
+    consentVersion,
   });
   if (attempt?.payload !== payload) attempt = { id: crypto.randomUUID(), payload };
   const current = attempt;

@@ -1,3 +1,4 @@
+export const consentVersion = 'consultation-v2';
 export const businesses = ['비사업자', '개인사업자', '법인사업자'];
 export const solutions = {
   device: '카드 단말기(사업자)',
